@@ -1,0 +1,27 @@
+name: Commande web
+run-name: "Commande ${{ inputs.numero }}"
+on:
+  workflow_dispatch:
+    inputs:
+      numero:
+        description: Numéro de commande
+        required: true
+      commande:
+        description: Commande au format External Order Loader (JSON)
+        required: true
+permissions:
+  contents: read
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Envoyer à Openbravo
+        env:
+          COMMANDE: ${{ inputs.commande }}
+          OPENBRAVO_URL: ${{ secrets.OPENBRAVO_URL }}
+          OPENBRAVO_USER: ${{ secrets.OPENBRAVO_USER }}
+          OPENBRAVO_PASSWORD: ${{ secrets.OPENBRAVO_PASSWORD }}
+          TOUCHPOINTS: ${{ vars.TOUCHPOINTS }}
+        run: python3 scripts/envoyer_commande.py
